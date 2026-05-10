@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Ti, Mi Amor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #FFFDF5;
+            --text: #4A3728;
+            --accent: #C8930F;
+            --accent-soft: rgba(200,147,15,0.18);
+            --petal-light: #FFD700;
+            --petal-mid: #E8A317;
+            --petal-dark: #B8860B;
+            --center-dark: #5C3317;
+            --center-mid: #7A5C2E;
+            --stem: #4A7C3F;
+            --stem-light: #6B8E23;
+            --card-bg: rgba(255,253,245,0.6);
+        }
+
+        html { overflow-x: hidden; scroll-behavior: smooth; }
+
+        body {
+            width: 100%; min-height: 100dvh;
+            overflow-x: hidden;
+            font-family: 'Lora', serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex; flex-direction: column; align-items: center;
+            padding: 28px 18px 36px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background:
+                radial-gradient(ellipse at 50% 15%, rgba(255,215,0,0.06) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 75%, rgba(184,134,11,0.04) 0%, transparent 45%),
+                radial-gradient(ellipse at 15% 85%, rgba(107,142,35,0.03) 0%, transparent 35%);
+            pointer-events: none; z-index: 0;
+        }
+
+        #petalsCanvas {
+            position: fixed; inset: 0;
+            width: 100%; height: 100%;
+            pointer-events: none; z-index: 1;
+        }
+
+        .content {
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; align-items: center;
+            width: 100%; max-width: 500px;
+            min-height: calc(100dvh - 64px);
+        }
+
+        .dedication {
+            text-align: center;
+            margin-bottom: 14px;
+            padding: 0 4px;
+            opacity: 0;
+            animation: fadeInUp 1.4s ease 0.15s forwards;
+        }
+
+        .dedication p {
+            font-family: 'Dancing Script', cursive;
+            font-weight: 700;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text);
+        }
+
+        .deco-line {
+            width: 52px; height: 1.5px;
+            background: linear-gradient(to right, transparent, var(--accent), transparent);
+            margin: 6px auto 14px;
+            opacity: 0;
+            animation: fadeInUp 1s ease 0.45s forwards;
+        }
+
+        .sunflower-section {
+            display: flex; flex-direction: column; align-items: center;
+            margin-bottom: 8px;
+            opacity: 0;
+            animation: fadeInUp 1.4s ease 0.55s forwards;
+        }
+
+        .flower-head {
+            position: relative;
+            width: 180px; height: 180px;
+            transition: filter 0.8s ease;
+        }
+
+        .flower-head.rotating {
+            filter: drop-shadow(0 0 22px rgba(212,160,23,0.22));
+        }
+
+        .petals-ring {
+            position: absolute; inset: 0;
+            will-change: transform;
+        }
+
+        .petals-ring.idle-sway {
+            animation: idleSway 5.5s ease-in-out infinite;
+        }
+
+        .flower-head.rotating .petals-ring {
+            animation: spinFlower 24s linear infinite;
+        }
+
+        .petal {
+            position: absolute;
+            border-radius: 50%;
+            left: 50%;
+            bottom: 50%;
+            transform-origin: 50% 100%;
+        }
+
+        .petal-outer {
+            width: 24px; height: 62px;
+            margin-left: -12px;
+            background: linear-gradient(to top, var(--petal-dark), var(--petal-mid) 45%, var(--petal-light));
+            box-shadow: inset 1px 0 2px rgba(255,255,255,0.15);
+        }
+
+        .petal-inner {
+            width: 18px; height: 48px;
+            margin-left: -9px;
+            background: linear-gradient(to top, var(--petal-mid), var(--petal-light) 55%, #FFE44D);
+            box-shadow: inset 1px 0 2px rgba(255,255,255,0.12);
+        }
+
+        .flower-center {
+            position: absolute; top: 50%; left: 50%;
+            width: 58px; height: 58px;
+            margin: -29px 0 0 -29px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 38% 32%, var(--center-mid), var(--center-dark) 80%);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 10;
+            box-shadow: 0 0 14px rgba(92,51,23,0.3),
+                        inset 0 2px 5px rgba(255,255,255,0.1);
+            transition: transform 0.2s ease, box-shadow 0.4s ease;
+            animation: pulseBtn 3.2s ease-in-out infinite;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            outline: none;
+        }
+
+        .flower-center::before {
+            content: ''; position: absolute;
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 22% 20%, rgba(45,30,15,0.55) 1.5px, transparent 2.5px),
+                radial-gradient(circle at 52% 16%, rgba(45,30,15,0.45) 1px, transparent 2px),
+                radial-gradient(circle at 74% 36%, rgba(45,30,15,0.45) 1.2px, transparent 2.2px),
+                radial-gradient(circle at 26% 50%, rgba(45,30,15,0.4) 1px, transparent 2px),
+                radial-gradient(circle at 50% 46%, rgba(45,30,15,0.4) 1px, transparent 2px),
+                radial-gradient(circle at 70% 60%, rgba(45,30,15,0.35) 1px, transparent 2px),
+                radial-gradient(circle at 36% 70%, rgba(45,30,15,0.35) 1px, transparent 2px),
+                radial-gradient(circle at 62% 76%, rgba(45,30,15,0.3) 1px, transparent 2px),
+                radial-gradient(circle at 16% 36%, rgba(45,30,15,0.3) 1px, transparent 2px),
+                radial-gradient(circle at 82% 22%, rgba(45,30,15,0.3) 1px, transparent 2px),
+                radial-gradient(circle at 44% 30%, rgba(45,30,15,0.25) 0.8px, transparent 1.8px),
+                radial-gradient(circle at 60% 50%, rgba(45,30,15,0.25) 0.8px, transparent 1.8px);
+        }
+
+        .flower-center:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 26px rgba(212,160,23,0.45),
+                        inset 0 2px 5px rgba(255,255,255,0.1);
+        }
+
+        .flower-center:active { transform: scale(0.92); }
+
+        .flower-center:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        .flower-center .icon {
+            color: rgba(255,253,245,0.88);
+            font-size: 15px;
+            z-index: 1;
+            pointer-events: none;
+            transition: transform 0.25s ease;
+        }
+
+        .flower-center.playing {
+            box-shadow: 0 0 30px rgba(212,160,23,0.5),
+                        inset 0 2px 5px rgba(255,255,255,0.1);
+            animation: none;
+        }
+
+        .stem-wrapper {
+            position: relative;
+            display: flex; justify-content: center;
+        }
+
+        .stem {
+            width: 7px; height: 80px;
+            background: linear-gradient(to right, var(--stem), var(--stem-light) 50%, var(--stem));
+            border-radius: 3px;
+        }
+
+        .leaf { position: absolute; }
+
+        .leaf-left {
+            width: 34px; height: 52px;
+            background: linear-gradient(135deg, var(--stem-light) 25%, var(--stem));
+            right: calc(50% + 3px); top: 18px;
+            transform: rotate(-30deg);
+            border-radius: 3px 60% 3px 60%;
+            box-shadow: inset 1px 1px 3px rgba(255,255,255,0.08);
+        }
+
+        .leaf-right {
+            width: 28px; height: 44px;
+            background: linear-gradient(225deg, var(--stem-light) 25%, var(--stem));
+            left: calc(50% + 3px); top: 44px;
+            transform: rotate(28deg);
+            border-radius: 60% 3px 60% 3px;
+            box-shadow: inset -1px 1px 3px rgba(255,255,255,0.08);
+        }
+
+        .tap-hint {
+            font-size: 0.72rem;
+            color: rgba(74,55,40,0.35);
+            margin-top: 10px;
+            text-align: center;
+            transition: opacity 0.6s ease;
+            font-style: italic;
+        }
+
+        .tap-hint.hidden { opacity: 0; pointer-events: none; }
+
+        @keyframes idleSway {
+            0%, 100% { transform: rotate(0deg); }
+            30% { transform: rotate(1.8deg); }
+            70% { transform: rotate(-1.8deg); }
+        }
+
+        @keyframes spinFlower {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseBtn {
+            0%, 100% {
+                box-shadow: 0 0 14px rgba(92,51,23,0.3),
+                            inset 0 2px 5px rgba(255,255,255,0.1);
+            }
+            50% {
+                box-shadow: 0 0 24px rgba(212,160,23,0.38),
+                            inset 0 2px 5px rgba(255,255,255,0.1);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .counter-section {
+            margin-top: auto;
+            padding-top: 10px;
+            text-align: center;
+            width: 100%;
+            opacity: 0;
+            animation: fadeInUp 1.4s ease 0.85s forwards;
+        }
+
+        .counter-label {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.1rem; font-weight: 700;
+            color: var(--text);
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .counter-card {
+            display: inline-flex; gap: 4px;
+            padding: 14px 16px;
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--accent-soft);
+            border-radius: 14px;
+            box-shadow: 0 6px 28px rgba(139,105,20,0.07);
+        }
+
+        .counter-unit {
+            display: flex; flex-direction: column;
+            align-items: center; min-width: 44px;
+        }
+
+        .counter-value {
+            font-family: 'Lora', serif;
+            font-weight: 600; font-size: 1.45rem;
+            color: var(--accent); line-height: 1.2;
+        }
+
+        .counter-name {
+            font-size: 0.62rem;
+            color: rgba(74,55,40,0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 3px;
+        }
+
+        .counter-sep {
+            font-size: 1.25rem; color: var(--accent);
+            align-self: flex-start; line-height: 1.2;
+            opacity: 0.35; padding: 0 1px;
+        }
+
+        .toast {
+            position: fixed; bottom: 28px; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: rgba(74,55,40,0.92);
+            color: var(--bg);
+            padding: 12px 22px; border-radius: 12px;
+            font-size: 0.8rem; z-index: 100;
+            opacity: 0;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            pointer-events: none;
+            max-width: 88vw; text-align: center;
+            line-height: 1.5;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .toast.visible {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 380px) {
+            body { padding: 20px 12px 28px; }
+            .dedication p { font-size: 0.95rem; line-height: 1.7; }
+            .flower-head { width: 148px; height: 148px; }
+            .petal-outer { width: 20px; height: 50px; margin-left: -10px; }
+            .petal-inner { width: 15px; height: 40px; margin-left: -7.5px; }
+            .flower-center { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+            .flower-center .icon { font-size: 12px; }
+            .stem { height: 62px; }
+            .leaf-left { width: 28px; height: 42px; top: 14px; }
+            .leaf-right { width: 22px; height: 36px; top: 36px; }
+            .counter-value { font-size: 1.2rem; }
+            .counter-unit { min-width: 36px; }
+            .counter-label { font-size: 0.95rem; }
+            .counter-card { padding: 12px 12px; gap: 2px; }
+            .tap-hint { font-size: 0.65rem; }
+        }
+
+        @media (min-width: 768px) {
+            body { padding: 40px 24px 48px; }
+            .dedication p { font-size: 1.4rem; }
+            .flower-head { width: 240px; height: 240px; }
+            .petal-outer { width: 32px; height: 82px; margin-left: -16px; }
+            .petal-inner { width: 24px; height: 66px; margin-left: -12px; }
+            .flower-center { width: 76px; height: 76px; margin: -38px 0 0 -38px; }
+            .flower-center .icon { font-size: 20px; }
+            .stem { height: 115px; }
+            .leaf-left { width: 42px; height: 64px; top: 25px; }
+            .leaf-right { width: 36px; height: 54px; top: 58px; }
+            .counter-value { font-size: 1.9rem; }
+            .counter-unit { min-width: 56px; }
+            .counter-label { font-size: 1.35rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .petals-ring, .flower-center, .dedication,
+            .deco-line, .sunflower-section, .counter-section {
+                animation: none !important;
+                opacity: 1 !important;
+            }
+            .flower-head.rotating .petals-ring {
+                animation: none !important;
+            }
+            #petalsCanvas { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="petalsCanvas" aria-hidden="true"></canvas>
+
+    <div class="content">
+
+        <section class="dedication" aria-label="Dedicatoria de amor">
+            <p>¡Mi amor, hoy me puse a pensar en todo el tiempo que ha pasado y me sorprende darme cuenta de que, aunque ya no somos los mismos de hace años, mi forma de amarte no ha cambiado. Te sigo queriendo con la misma intensidad (o quizás más) que el primer día. Gracias por seguir caminando a mi lado.</p>
+        </section>
+
+        <div class="deco-line" aria-hidden="true"></div>
+
+        <section class="sunflower-section" aria-label="Girasol musical interactivo">
+            <div class="flower-head" id="flowerHead">
+                <div class="petals-ring idle-sway" id="petalsOuter"></div>
+                <div class="petals-ring idle-sway" id="petalsInner" style="animation-delay:-2.2s;"></div>
+                <div class="flower-center" id="playBtn" role="button" tabindex="0" aria-label="Reproducir o pausar cancion">
+                    <i class="fas fa-play icon" id="playIcon"></i>
+                </div>
+            </div>
+            <div class="stem-wrapper">
+                <div class="stem"></div>
+                <div class="leaf leaf-left"></div>
+                <div class="leaf leaf-right"></div>
+            </div>
+            <p class="tap-hint" id="tapHint">Toca el girasol para escuchar</p>
+        </section>
+
+        <section class="counter-section" aria-label="Contador de tiempo juntos">
+            <p class="counter-label">el primer beso mágico y profundo :</p>
+            <div class="counter-card">
+                <div class="counter-unit">
+                    <span class="counter-value" id="cDays">0</span>
+                    <span class="counter-name">Días</span>
+                </div>
+                <span class="counter-sep">:</span>
+                <div class="counter-unit">
+                    <span class="counter-value" id="cHours">00</span>
+                    <span class="counter-name">Horas</span>
+                </div>
+                <span class="counter-sep">:</span>
+                <div class="counter-unit">
+                    <span class="counter-value" id="cMin">00</span>
+                    <span class="counter-name">Min</span>
+                </div>
+                <span class="counter-sep">:</span>
+                <div class="counter-unit">
+                    <span class="counter-value" id="cSec">00</span>
+                    <span class="counter-name">Seg</span>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Audio: Apuntando exclusivamente a tu archivo local -->
+    <audio id="songAudio" preload="auto">
+        <source src="cancion.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+    <script>
+    (function() {
+        'use strict';
+
+        /* ==============================
+           Generar pétalos del girasol
+           ============================== */
+        var outerRing = document.getElementById('petalsOuter');
+        var innerRing = document.getElementById('petalsInner');
+        var NUM_OUTER = 16;
+        var NUM_INNER = 14;
+
+        for (var i = 0; i < NUM_OUTER; i++) {
+            var p = document.createElement('div');
+            p.className = 'petal petal-outer';
+            p.style.transform = 'rotate(' + (360 / NUM_OUTER * i) + 'deg)';
+            outerRing.appendChild(p);
+        }
+
+        var innerOffset = (360 / NUM_INNER) / 2;
+        for (var j = 0; j < NUM_INNER; j++) {
+            var q = document.createElement('div');
+            q.className = 'petal petal-inner';
+            q.style.transform = 'rotate(' + (360 / NUM_INNER * j + innerOffset) + 'deg)';
+            innerRing.appendChild(q);
+        }
+
+        /* ==============================
+           Reproductor de audio
+           ============================== */
+        var audio = document.getElementById('songAudio');
+        var playBtn = document.getElementById('playBtn');
+        var playIcon = document.getElementById('playIcon');
+        var flowerHead = document.getElementById('flowerHead');
+        var tapHint = document.getElementById('tapHint');
+        var isPlaying = false;
+        var audioError = false;
+
+        audio.addEventListener('error', function() {
+            audioError = true;
+            showToast('No se pudo cargar cancion.mp3. Asegúrate de que el archivo esté en la misma carpeta.');
+        });
+
+        playBtn.addEventListener('click', togglePlay);
+        playBtn.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                togglePlay();
+            }
+        });
+
+        function togglePlay() {
+            if (audioError) {
+                showToast('El archivo de audio no está disponible. Coloca cancion.mp3 en la misma carpeta.');
+                return;
+            }
+
+            if (isPlaying) {
+                audio.pause();
+                setPlayState(false);
+            } else {
+                // Solución para móviles: forzar carga en el primer toque
+                if (audio.readyState === 0) { 
+                    audio.load();
+                }
+                
+                var promise = audio.play();
+                
+                if (promise !== undefined) {
+                    promise.then(function() {
+                        setPlayState(true);
+                    }).catch(function(error) {
+                        console.log("Error al reproducir:", error);
+                        showToast('El navegador bloqueó el audio. Toca de nuevo.');
+                        setPlayState(false);
+                    });
+                } else {
+                    setPlayState(true);
+                }
+            }
+        }
+
+        function setPlayState(playing) {
+            isPlaying = playing;
+            if (playing) {
+                flowerHead.classList.add('rotating');
+                playBtn.classList.add('playing');
+                playIcon.className = 'fas fa-pause icon';
+                tapHint.classList.add('hidden');
+            } else {
+                flowerHead.classList.remove('rotating');
+                playBtn.classList.remove('playing');
+                playIcon.className = 'fas fa-play icon';
+            }
+        }
+
+        audio.addEventListener('ended', function() {
+            setPlayState(false);
+        });
+
+        /* ==============================
+           Toast de notificaciones
+           ============================== */
+        var toastEl = document.getElementById('toast');
+        var toastTimer = null;
+
+        function showToast(msg) {
+            clearTimeout(toastTimer);
+            toastEl.textContent = msg;
+            toastEl.classList.add('visible');
+            toastTimer = setTimeout(function() {
+                toastEl.classList.remove('visible');
+            }, 4500);
+        }
+
+        /* ==============================
+           Contador en tiempo real
+           ============================== */
+        var startDate = new Date('2025-12-10T00:00:00');
+        var elDays = document.getElementById('cDays');
+        var elHours = document.getElementById('cHours');
+        var elMin = document.getElementById('cMin');
+        var elSec = document.getElementById('cSec');
+
+        function updateCounter() {
+            var now = new Date();
+            var diff = now.getTime() - startDate.getTime();
+
+            if (diff < 0) {
+                elDays.textContent = '0';
+                elHours.textContent = '00';
+                elMin.textContent = '00';
+                elSec.textContent = '00';
+                requestAnimationFrame(updateCounter);
+                return;
+            }
+
+            var totalSec = Math.floor(diff / 1000);
+            var days = Math.floor(totalSec / 86400);
+            var hours = Math.floor((totalSec % 86400) / 3600);
+            var minutes = Math.floor((totalSec % 3600) / 60);
+            var seconds = totalSec % 60;
+
+            elDays.textContent = days;
+            elHours.textContent = pad(hours);
+            elMin.textContent = pad(minutes);
+            elSec.textContent = pad(seconds);
+
+            requestAnimationFrame(updateCounter);
+        }
+
+        function pad(n) {
+            return n < 10 ? '0' + n : '' + n;
+        }
+
+        updateCounter();
+
+        /* ==============================
+           Pétalos cayendo (Canvas)
+           ============================== */
+        var canvas = document.getElementById('petalsCanvas');
+        var ctx = canvas.getContext('2d');
+        var petals = [];
+        var MAX_PETALS = 28;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        function drawPetal(x, y, size, angle, alpha) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.globalAlpha = alpha;
+
+            var h = Math.max(1, size);
+            var w = Math.max(1, size * 0.36);
+
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-w * 1.1, -h * 0.35, -w * 0.85, -h * 0.82, 0, -h);
+            ctx.bezierCurveTo(w * 0.85, -h * 0.82, w * 1.1, -h * 0.35, 0, 0);
+            ctx.closePath();
+
+            var grad = ctx.createLinearGradient(0, 0, 0, -h);
+            grad.addColorStop(0, '#B8860B');
+            grad.addColorStop(0.45, '#E8A317');
+            grad.addColorStop(1, '#FFD700');
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function createPetal() {
+            return {
+                x: Math.random() * canvas.width,
+                y: -18 - Math.random() * 60,
+                size: 9 + Math.random() * 14,
+                angle: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.025,
+                fallSpeed: 0.35 + Math.random() * 0.75,
+                swayAmp: 18 + Math.random() * 32,
+                swaySpd: 0.006 + Math.random() * 0.014,
+                swayPh: Math.random() * Math.PI * 2,
+                opacity: 0.25 + Math.random() * 0.45,
+                baseX: 0
+            };
+        }
+
+        for (var k = 0; k < MAX_PETALS; k++) {
+            var pt = createPetal();
+            pt.y = Math.random() * canvas.height;
+            pt.baseX = pt.x;
+            petals.push(pt);
+        }
+
+        function animatePetals() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (var i = 0; i < petals.length; i++) {
+                var pe = petals[i];
+
+                pe.y += pe.fallSpeed;
+                pe.angle += pe.rotSpeed;
+                pe.swayPh += pe.swaySpd;
+
+                if (pe.baseX === 0 && pe.x !== 0) pe.baseX = pe.x;
+                pe.x = pe.baseX + Math.sin(pe.swayPh) * pe.swayAmp;
+
+                if (pe.y > canvas.height + 25) {
+                    pe.x = Math.random() * canvas.width;
+                    pe.baseX = pe.x;
+                    pe.y = -18 - Math.random() * 40;
+                    pe.angle = Math.random() * Math.PI * 2;
+                }
+
+                if (pe.x < -50) pe.baseX += canvas.width + 100;
+                if (pe.x > canvas.width + 50) pe.baseX -= canvas.width + 100;
+
+                drawPetal(pe.x, pe.y, pe.size, pe.angle, pe.opacity);
+            }
+
+            requestAnimationFrame(animatePetals);
+        }
+
+        var motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (motionOk) {
+            animatePetals();
+        }
+
+    })();
+    </script>
+</body>
+</html>
